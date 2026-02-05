@@ -1,0 +1,21 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% block title %}Online Store{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<nav>
+    <a href="{% url 'products:index' %}">Products</a> |
+    <a href="{% url 'aboutus:about' %}">About Us</a> |
+    <a href="{% url 'contactus:contact' %}">Contact Us</a>
+</nav>
+
+<hr>
+
+{% block content %}
+{% endblock %}
+
+</body>
+</html>

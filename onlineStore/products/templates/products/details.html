@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="product-card">
+    <h2>{{ product.name }}</h2>
+    <img src="{% static product.image %}" alt="{{ product.name }}">
+    <p>Price: {{ product.price }} EGP</p>
+    <p>Stock: {{ product.stock }}</p>
+    <a href="{% url 'products:index' %}">Back to products</a>
+</div>
+{% endblock %}
