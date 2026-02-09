@@ -5,9 +5,10 @@
 {% block content %}
 <div class="product-card">
     <h2>{{ product.name }}</h2>
-    <img src="{% static product.image %}" alt="{{ product.name }}">
-    <p>Price: {{ product.price }} EGP</p>
+    <img src="{{ product.image.url }}" width="300">
+    <p>{{ product.description }}</p>
     <p>Stock: {{ product.stock }}</p>
-    <a href="{% url 'products:index' %}">Back to products</a>
+    <p>Price: {{ product.price }} EGP</p>
+    <a href="{% url 'products:list' %}">Back to products</a>
 </div>
 {% endblock %}
