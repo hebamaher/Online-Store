@@ -1,0 +1,24 @@
+{# products/templates/products/category_detail.html #}
+{% extends "base.html" %}
+
+{% block content %}
+<h2>{{ category.name }}</h2>
+<img src="{{ category.logo.url }}" width="150">
+<p>{{ category.description }}</p>
+
+<h3>Products in this category:</h3>
+{% if products %}
+    <ul>
+    {% for product in products %}
+        <li>
+            <h4>{{ product.name }}</h4>
+            <img src="{{ product.image.url }}" width="100">
+            <p>Price: {{ product.price }} EGP</p>
+            <p>Stock: {{ product.stock }}</p>
+        </li>
+    {% endfor %}
+    </ul>
+{% else %}
+    <p>No products in this category.</p>
+{% endif %}
+{% endblock %}

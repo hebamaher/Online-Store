@@ -1,14 +1,30 @@
-{% extends "base.html" %}
-{% block content %}
-<h2>Add Product</h2>
-
-<form method="POST" enctype="multipart/form-data">
+<form method="post" enctype="multipart/form-data">
     {% csrf_token %}
-    <input name="name" placeholder="Name"><br>
-    <input name="stock" type="number"><br>
-    <input name="price" type="number" step="1"><br>
-    <input name="image" type="file"><br>
-    <textarea name="description"></textarea><br>
+    
+    <label for="name">Name:</label>
+    <input type="text" name="name" value="{{ product.name|default:'' }}" required><br>
+
+    <label for="stock">Stock:</label>
+    <input type="number" name="stock" value="{{ product.stock|default:'' }}" required><br>
+
+    <label for="price">Price:</label>
+    <input type="number" name="price" step="0.01" value="{{ product.price|default:'' }}" required><br>
+
+    <label for="description">Description:</label>
+    <textarea name="description">{{ product.description|default:'' }}</textarea><br>
+
+    <label for="image">Image:</label>
+    <input type="file" name="image"><br>
+
+    <label for="category">Category:</label>
+    <select name="category" required>
+        {% for category in categories %}
+            <option value="{{ category.id }}"
+                {% if product.category and product.category.id == category.id %} selected {% endif %}>
+                {{ category.name }}
+            </option>
+        {% endfor %}
+    </select><br>
+
     <button type="submit">Save</button>
 </form>
-{% endblock %}

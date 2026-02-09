@@ -1,6 +1,9 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse
-from .models import Product
+
+from .forms import ProductForm, CategoryForm
+from .models import Product, Category
+from django.views import View
 # Create your views here.
 
 # products_list = [
@@ -49,17 +52,19 @@ def product_detail(request, id):
     return render(request, "products/details.html", {"product": product})
 
 def product_create(request):
+    categories = Category.objects.all()
     if request.method == "POST":
         # Product.add_to_class
         Product.objects.create(
             name=request.POST["name"],
             stock=request.POST["stock"],
             price=request.POST['price'],
-            image=request.FILES['image'],
-            description=request.POST['description']
+            image=request.FILES['image'], # as we choose to upload image in the form, we need to access it from request.FILES instead of request.POST
+            description=request.POST['description'],
+            category_id=request.POST['category']
         )
         return redirect("products:list")
-    return render(request, "products/create.html")
+    return render(request, "products/create.html", {"categories": categories})
 
 def product_delete(request, id):
     product = get_object_or_404(Product, id=id)
@@ -68,11 +73,13 @@ def product_delete(request, id):
 
 def product_edit(request, id):
     product = get_object_or_404(Product, id=id)
+    categories = Category.objects.all()
     if request.method == "POST":
         product.name = request.POST["name"]
         product.stock = request.POST["stock"]
         product.price = request.POST['price']
         product.description = request.POST['description']
+        product.category_id = request.POST['category']
         
         if 'image' in request.FILES:
             product.image = request.FILES['image']
@@ -80,9 +87,48 @@ def product_edit(request, id):
         product.save()
         return redirect('products:detail', id=product.id)
 
-    return render(request, 'products/edit.html', {'product': product})
+    return render(request, 'products/edit.html', {'product': product, 'categories': categories})
 
+class CategoryListView(View):
+    def get(self, request):
+        categories = Category.objects.all()
+        return render(request, 'products/category_list.html', {'categories': categories})
 
+class CategoryCreateView(View):
+    def get(self, request):
+        form = CategoryForm()
+        return render(request, 'products/category_form.html', {'form': form})
+    
+    def post(self, request):
+        form = CategoryForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+        return redirect("products:category_list")
+    
+class CategoryDetailView(View):
+    def get(self, request, id):
+        category = get_object_or_404(Category, id=id)
+        products = Product.objects.filter(category=category)
+        return render(request, 'products/category_details.html', {'category': category, 'products': products})
+    
+class CategoryEditView(View):
+    def get(self, request, id):
+        category = get_object_or_404(Category, id=id)
+        form = CategoryForm(instance=category) # to fill the form with the current category data used in update/edit operations
+        return render(request, 'products/category_form.html', {'form': form})
+    
+    def post(self, request, id):
+        category = get_object_or_404(Category, id=id)
+        form = CategoryForm(request.POST, request.FILES, instance=category)
+        if form.is_valid():
+            form.save()
+        return redirect("products:category_detail", id=category.id)
+    
+class CategoryDeleteView(View):
+    def get(self, request, id):
+        category = get_object_or_404(Category, id=id)
+        category.delete()
+        return redirect("products:category_list")    
 
     
     

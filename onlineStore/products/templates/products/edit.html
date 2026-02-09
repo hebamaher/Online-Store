@@ -1,14 +1,32 @@
-{% extends "base.html" %}
-{% block content %}
-<h2>Edit Product</h2>
-
-<form method="POST" enctype="multipart/form-data">
+<form method="post" enctype="multipart/form-data">
     {% csrf_token %}
-    <input name="name" value="{{ product.name }}"><br>
-    <input name="price" value="{{ product.price }}"><br>
-    <input name="stock" value="{{ product.stock }}"><br>
-    <textarea name="description">{{ product.description }}</textarea><br>
-    <input name="image" type="file"><br>
-    <button type="submit">Update</button>
+    
+    <label for="name">Name:</label>
+    <input type="text" name="name" value="{{ product.name|default:'' }}" required><br>
+
+    <label for="stock">Stock:</label>
+    <input type="number" name="stock" value="{{ product.stock|default:'' }}" required><br>
+
+    <label for="price">Price:</label>
+    <input type="number" name="price" step="0.01" value="{{ product.price|default:'' }}" required><br>
+
+    <label for="description">Description:</label>
+    <textarea name="description">{{ product.description|default:'' }}</textarea><br>
+
+    <label for="image">Image:</label>
+    <input type="file" name="image"><br>
+
+    <label for="category">Category:</label>
+    <!-- <input type="text" name="category" value="{{ product.category.name|default:'' }}" required><br> -->
+
+    <select name="category" required>
+        {% for category in categories %}
+            <option value="{{ category.id }}"
+                {% if product.category and product.category.id == category.id %} selected {% endif %}>
+                {{ category.name }}
+            </option>
+        {% endfor %}
+    </select><br>
+
+    <button type="submit">Save</button>
 </form>
-{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Categories</h2>
+<a href="{% url 'products:category_create' %}">Add Category</a>
+
+{% for category in categories %}
+<div>
+    <h3>{{ category.name }}</h3>
+    <img src="{{ category.logo.url }}" width="100">
+    <p>{{ category.description }}</p>
+
+    <a href="{% url 'products:category_detail' category.id %}">View</a>
+    <a href="{% url 'products:category_edit' category.id %}">Edit</a>
+    <a href="{% url 'products:category_delete' category.id %}">Delete</a>
+</div>
+<hr>
+{% endfor %}
+{% endblock %}
